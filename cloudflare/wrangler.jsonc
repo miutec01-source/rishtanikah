@@ -1,0 +1,21 @@
+{
+  "name": "rishtanikah-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-03-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rishtanikah_db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "rishtanikah-images"
+    }
+  ],
+  "vars": {
+    "JWT_SECRET": "REPLACE_WITH_A_SECURE_SECRET"
+  }
+}

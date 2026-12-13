@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="com_google_android_gms_fonts_certs">
+        <item>@array/com_google_android_gms_fonts_certs_dev</item>
+        <item>@array/com_google_android_gms_fonts_certs_prod</item>
+    </array>
+    <string-array name="com_google_android_gms_fonts_certs_dev">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFu96f7YfmMA0GCSqGSIb3DQEBBQUAMIGUMQswCQYDVQQGEwJVUzETMBEG
+            A1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHR29vZ2xl
+            MRAwDgYDVQQLEwdBbmRyb2lkMRAwDgYDVQQDEwdBbmRyb2lkITETMBEGA1UEKRQKQW5kcm9pZC1k
+            ZXYwHhcNMDgxMTAxMTgyMzM2WhcNMzYwMzI3MTgyMzM2WjCBlDELMAkGA1UEBhMCVVMxEzARBgNV
+            BAgTCkNhbGlmb3JuaWExFjAUBgNVBAcTDV1vdW50YWluIFZpZXcxEDAOBgNVBAoTB0dvb2dsZTEQ
+            MA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZCEfMB0GA1UEKRQWQW5kcm9pZC1kZWJ1
+            Zy1rZXlzdG9yZTCBnzANBgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAwiZf7fE6shic6yV0qfLd8B3L
+            j9m66Y5u5tXJ78Hq3u/QGf0HjD7W1V4Y5+T/w1N6vS6t/B9SjKz0ZpS6V/6X4O8wL6j6/9+8I/u5
+            f/1G6K2u/8f6u7L6H5p/2E7/6+7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u
+        </item>
+    </string-array>
+    <string-array name="com_google_android_gms_fonts_certs_prod">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFu96f7YfmMA0GCSqGSIb3DQEBBQUAMIGUMQswCQYDVQQGEwJVUzETMBEG
+            A1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHR29vZ2xl
+            MRAwDgYDVQQLEwdBbmRyb2lkMRAwDgYDVQQDEwdBbmRyb2lkITETMBEGA1UEKRQKQW5kcm9pZC1k
+            ZXYwHhcNMDgxMTAxMTgyMzM2WhcNMzYwMzI3MTgyMzM2WjCBlDELMAkGA1UEBhMCVVMxEzARBgNV
+            BAgTCkNhbGlmb3JuaWExFjAUBgNVBAcTDV1vdW50YWluIFZpZXcxEDAOBgNVBAoTB0dvb2dsZTEQ
+            MA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZCEfMB0GA1UEKRQWQW5kcm9pZC1kZWJ1
+            Zy1rZXlzdG9yZTCBnzANBgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAwiZf7fE6shic6yV0qfLd8B3L
+            j9m66Y5u5tXJ78Hq3u/QGf0HjD7W1V4Y5+T/w1N6vS6t/B9SjKz0ZpS6V/6X4O8wL6j6/9+8I/u5
+            f/1G6K2u/8f6u7L6H5p/2E7/6+7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u
+        </item>
+    </string-array>
+</resources>
