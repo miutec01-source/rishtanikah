@@ -65,12 +65,22 @@
     <script>
         const scriptURL = 'https://script.google.com/macros/s/AKfycbzPQCq4J68n7kVReWjZqBS1HZvbBMqqitQuSQRKRfXinsS95aHxyF4ZScbTP4IO4jZl/exec';
         const form = document.getElementById('registrationForm');
+<<<<<<< HEAD
         
         form.addEventListener('submit', e => {
             e.preventDefault();
             const btn = document.getElementById('submitBtn');
             const msg = document.getElementById('message');
             
+=======
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const msg = document.getElementById('message');
+
+>>>>>>> e3e0eee (Add index.html and update Google Sheet config)
             btn.disabled = true;
             btn.innerText = 'بھیجا جا رہا ہے...';
 
