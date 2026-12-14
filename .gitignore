@@ -1,15 +1,21 @@
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/
+/.kotlin/
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Other Projects in the same root (Ignore these)
+/MeezaneTameer/
+/ahbab_imdadia_2006/
+/quran_marker_app/
+/rishta_nikah_app/
+/cloudflare/
+
+# App specific build folders
+/app/build/
