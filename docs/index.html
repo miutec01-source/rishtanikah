@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رجسٹریشن فارم - رشتہ نکاح</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap');
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f6f8f6; }
+        .urdu-text { font-family: 'Noto Nastaliq Urdu', serif; }
+        .btn-green { background-color: #2e7d32; color: white; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
+        <h2 class="text-2xl font-bold text-center text-green-800 mb-6">رشتہ نکاح - رجسٹریشن فارم</h2>
+        <form id="registrationForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">مکمل نام</label>
+                <input type="text" name="name" required class="mt-1 block w-full border rounded-md p-2 text-right">
+            </div>
+            <div class="flex gap-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">صنف</label>
+                    <select name="gender" class="mt-1 block w-full border rounded-md p-2">
+                        <option value="male">لڑکا</option>
+                        <option value="female">لڑکی</option>
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">عمر</label>
+                    <input type="number" name="age" required class="mt-1 block w-full border rounded-md p-2">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">شہر</label>
+                <input type="text" name="city" required class="mt-1 block w-full border rounded-md p-2 text-right">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">قوم / برادری</label>
+                <input type="text" name="caste" required class="mt-1 block w-full border rounded-md p-2 text-right">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">ازدواجی حیثیت</label>
+                <select name="maritalStatus" class="mt-1 block w-full border rounded-md p-2">
+                    <option value="غیر شادی شدہ">غیر شادی شدہ</option>
+                    <option value="بیوہ / رنڈوا">بیوہ / رنڈوا</option>
+                    <option value="طلاق یافتہ">طلاق یافتہ</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">تعلیم</label>
+                <input type="text" name="education" required class="mt-1 block w-full border rounded-md p-2 text-right">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">فون نمبر (WhatsApp)</label>
+                <input type="tel" name="phone" placeholder="03001234567" required class="mt-1 block w-full border rounded-md p-2">
+            </div>
+            <button type="submit" id="submitBtn" class="w-full btn-green py-3 rounded-md font-bold text-lg hover:bg-green-900 transition mt-4">فارم جمع کروائیں</button>
+        </form>
+        <div id="message" class="mt-4 text-center hidden p-3 rounded-md"></div>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzPQCq4J68n7kVReWjZqBS1HZvbBMqqitQuSQRKRfXinsS95aHxyF4ZScbTP4IO4jZl/exec';
+        const form = document.getElementById('registrationForm');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const msg = document.getElementById('message');
+
+            btn.disabled = true;
+            btn.innerText = 'بھیجا جا رہا ہے...';
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(data)
+            }).then(() => {
+                form.reset();
+                msg.innerText = 'شکریہ! آپ کا فارم جمع ہو گیا ہے۔ ایڈمن کی منظوری کے بعد اسے شامل کر دیا جائے گا۔';
+                msg.classList.remove('hidden', 'bg-red-100', 'text-red-700');
+                msg.classList.add('bg-green-100', 'text-green-700');
+                btn.disabled = false;
+                btn.innerText = 'فارم جمع کروائیں';
+            }).catch(error => {
+                msg.innerText = 'معذرت، کوئی مسئلہ پیش آگیا ہے۔ دوبارہ کوشش کریں۔';
+                msg.classList.remove('hidden', 'bg-green-100', 'text-green-700');
+                msg.classList.add('bg-red-100', 'text-red-700');
+                btn.disabled = false;
+                btn.innerText = 'فارم جمع کروائیں';
+            });
+        });
+    </script>
+</body>
+</html>
