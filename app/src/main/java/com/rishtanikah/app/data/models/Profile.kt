@@ -23,6 +23,26 @@ data class Profile(
     val photoUrl: String? = null,
     val notes: String? = null,
     
+    // New Fields
+    val cnic: String? = null,
+    val maslak: String? = null,
+    @SerialName("monthly_income")
+    val monthlyIncome: String? = null,
+    @SerialName("siblings_total")
+    val siblingsTotal: Int? = null,
+    @SerialName("siblings_married")
+    val siblingsMarried: Int? = null,
+    @SerialName("siblings_unmarried")
+    val siblingsUnmarried: Int? = null,
+    @SerialName("father_alive")
+    val fatherAlive: String? = null, // "حیات" یا "وفات"
+    @SerialName("mother_alive")
+    val motherAlive: String? = null, // "حیات" یا "وفات"
+    @SerialName("children_details")
+    val childrenDetails: String? = null,
+    @SerialName("children_custody")
+    val childrenCustody: String? = null,
+
     // Partner Preferences
     @SerialName("preferred_age_min")
     val preferredAgeMin: Int? = null,

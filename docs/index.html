@@ -8,72 +8,110 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap');
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f6f8f6; }
-        .urdu-text { font-family: 'Noto Nastaliq Urdu', serif; }
-        .btn-green { background-color: #2e7d32; color: white; }
+        .section-title { color: #2e7d32; border-bottom: 2px solid #2e7d32; margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; font-weight: bold; }
+        input, select, textarea { width: 100%; border: 1px solid #ccc; padding: 0.5rem; border-radius: 0.375rem; margin-top: 0.25rem; }
     </style>
 </head>
 <body class="p-4">
-    <div class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
-        <h2 class="text-2xl font-bold text-center text-green-800 mb-6">رشتہ نکاح - رجسٹریشن فارم</h2>
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
+        <h2 class="text-3xl font-bold text-center text-green-800 mb-8">رشتہ نکاح - رجسٹریشن فارم</h2>
+
         <form id="registrationForm" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700">مکمل نام</label>
-                <input type="text" name="name" required class="mt-1 block w-full border rounded-md p-2 text-right">
+
+            <h3 class="section-title">بنیادی معلومات</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label>مکمل نام</label><input type="text" name="name" required></div>
+                <div><label>شناختی کارڈ نمبر</label><input type="text" name="cnic" placeholder="42101-1234567-1"></div>
+                <div><label>صنف</label><select name="gender"><option value="male">لڑکا</option><option value="female">لڑکی</option></select></div>
+                <div><label>عمر</label><input type="number" name="age" required></div>
+                <div><label>مسلک</label><input type="text" name="maslak"></div>
+                <div><label>قوم / برادری</label><input type="text" name="caste" required></div>
             </div>
-            <div class="flex gap-4">
-                <div class="flex-1">
-                    <label class="block text-sm font-medium text-gray-700">صنف</label>
-                    <select name="gender" class="mt-1 block w-full border rounded-md p-2">
-                        <option value="male">لڑکا</option>
-                        <option value="female">لڑکی</option>
+
+            <h3 class="section-title">رہائش اور تعلیم</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label>شہر</label><input type="text" name="city" required></div>
+                <div><label>تعلیم</label><input type="text" name="education" required></div>
+                <div><label>ازدواجی حیثیت</label>
+                    <select name="maritalStatus" id="maritalStatus">
+                        <option value="غیر شادی شدہ">غیر شادی شدہ</option>
+                        <option value="بیوہ / رنڈوا">بیوہ / رنڈوا</option>
+                        <option value="طلاق یافتہ">طلاق یافتہ</option>
                     </select>
                 </div>
-                <div class="flex-1">
-                    <label class="block text-sm font-medium text-gray-700">عمر</label>
-                    <input type="number" name="age" required class="mt-1 block w-full border rounded-md p-2">
+                <div><label>قد</label><input type="text" name="height"></div>
+            </div>
+
+            <h3 class="section-title">روزگار اور آمدن</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label>پیشہ / ملازمت</label><input type="text" name="occupation"></div>
+                <div><label>ماہانہ آمدن</label><input type="text" name="monthlyIncome" placeholder="مثلاً 50,000"></div>
+            </div>
+
+            <h3 class="section-title">فیملی کی تفصیلات</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div><label>کل بہن بھائی</label><input type="number" name="siblingsTotal"></div>
+                <div><label>شادی شدہ</label><input type="number" name="siblingsMarried"></div>
+                <div><label>غیر شادی شدہ</label><input type="number" name="siblingsUnmarried"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div><label>والد کی حالت</label><select name="fatherAlive"><option value="حیات">حیات</option><option value="وفات">وفات</option></select></div>
+                <div><label>والدہ کی حالت</label><select name="motherAlive"><option value="حیات">حیات</option><option value="وفات">وفات</option></select></div>
+            </div>
+
+            <div id="div-children" class="hidden">
+                <h3 class="section-title">بچوں کی تفصیل (اگر ہوں)</h3>
+                <div class="space-y-4">
+                    <div><label>بچوں کی تعداد اور تفصیل</label><textarea name="childrenDetails" rows="2"></textarea></div>
+                    <div><label>کفالت کی تفصیل</label><textarea name="childrenCustody" rows="2"></textarea></div>
                 </div>
             </div>
+
+            <h3 class="section-title">رابطہ اور تصویر</h3>
+            <div><label>فون نمبر (WhatsApp)</label><input type="tel" name="phone" required></div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">شہر</label>
-                <input type="text" name="city" required class="mt-1 block w-full border rounded-md p-2 text-right">
+                <label>تصویر اپ لوڈ کریں</label>
+                <input type="file" id="photoFile" accept="image/*">
+                <input type="hidden" name="photoUrl" id="photoBase64">
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">قوم / برادری</label>
-                <input type="text" name="caste" required class="mt-1 block w-full border rounded-md p-2 text-right">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">ازدواجی حیثیت</label>
-                <select name="maritalStatus" class="mt-1 block w-full border rounded-md p-2">
-                    <option value="غیر شادی شدہ">غیر شادی شدہ</option>
-                    <option value="بیوہ / رنڈوا">بیوہ / رنڈوا</option>
-                    <option value="طلاق یافتہ">طلاق یافتہ</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">تعلیم</label>
-                <input type="text" name="education" required class="mt-1 block w-full border rounded-md p-2 text-right">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">فون نمبر (WhatsApp)</label>
-                <input type="tel" name="phone" placeholder="03001234567" required class="mt-1 block w-full border rounded-md p-2">
-            </div>
-            <button type="submit" id="submitBtn" class="w-full btn-green py-3 rounded-md font-bold text-lg hover:bg-green-900 transition mt-4">فارم جمع کروائیں</button>
+
+            <button type="submit" id="submitBtn" class="w-full bg-green-700 text-white py-4 rounded-md font-bold text-xl hover:bg-green-800 transition mt-8 shadow-lg">درخواست جمع کروائیں</button>
         </form>
-        <div id="message" class="mt-4 text-center hidden p-3 rounded-md"></div>
+        <div id="message" class="mt-4 text-center hidden p-4 rounded-md font-bold"></div>
     </div>
 
     <script>
         const scriptURL = 'https://script.google.com/macros/s/AKfycbzPQCq4J68n7kVReWjZqBS1HZvbBMqqitQuSQRKRfXinsS95aHxyF4ZScbTP4IO4jZl/exec';
         const form = document.getElementById('registrationForm');
+        const maritalStatus = document.getElementById('maritalStatus');
+        const divChildren = document.getElementById('div-children');
+
+        // شادی شدہ نہ ہونے کی صورت میں بچوں کا حصہ دکھانا
+        maritalStatus.addEventListener('change', () => {
+            if (maritalStatus.value !== 'غیر شادی شدہ') {
+                divChildren.classList.remove('hidden');
+            } else {
+                divChildren.classList.add('hidden');
+            }
+        });
+
+        // تصویر کو Base64 میں تبدیل کرنا
+        document.getElementById('photoFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                document.getElementById('photoBase64').value = reader.result;
+            };
+            if (file) reader.readAsDataURL(file);
+        });
 
         form.addEventListener('submit', e => {
             e.preventDefault();
-
             const btn = document.getElementById('submitBtn');
             const msg = document.getElementById('message');
 
             btn.disabled = true;
-            btn.innerText = 'بھیجا جا رہا ہے...';
+            btn.innerText = 'بھیجا جا رہا ہے... انتظار کریں...';
 
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
@@ -84,17 +122,18 @@
                 body: JSON.stringify(data)
             }).then(() => {
                 form.reset();
-                msg.innerText = 'شکریہ! آپ کا فارم جمع ہو گیا ہے۔ ایڈمن کی منظوری کے بعد اسے شامل کر دیا جائے گا۔';
+                msg.innerText = 'شکریہ! آپ کا مکمل فارم جمع ہو گیا ہے۔ ایڈمن کی منظوری کے بعد اسے شامل کر دیا جائے گا۔';
                 msg.classList.remove('hidden', 'bg-red-100', 'text-red-700');
                 msg.classList.add('bg-green-100', 'text-green-700');
                 btn.disabled = false;
-                btn.innerText = 'فارم جمع کروائیں';
+                btn.innerText = 'درخواست جمع کروائیں';
+                window.scrollTo(0, 0);
             }).catch(error => {
-                msg.innerText = 'معذرت، کوئی مسئلہ پیش آگیا ہے۔ دوبارہ کوشش کریں۔';
+                msg.innerText = 'کوئی غلطی ہوئی ہے۔ دوبارہ کوشش کریں۔';
                 msg.classList.remove('hidden', 'bg-green-100', 'text-green-700');
                 msg.classList.add('bg-red-100', 'text-red-700');
                 btn.disabled = false;
-                btn.innerText = 'فارم جمع کروائیں';
+                btn.innerText = 'درخواست جمع کروائیں';
             });
         });
     </script>

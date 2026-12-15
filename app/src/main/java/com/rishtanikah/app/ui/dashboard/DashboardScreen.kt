@@ -127,11 +127,11 @@ fun DashboardScreen(
             HomeButton("💍 مناسب رشتے تلاش کریں", onClick = onNavigateToRegister) 
             HomeButton("⏳ زیرِ منظوری درخواستیں", onClick = onNavigateToPending)
             
-            // نیا بٹن: رجسٹریشن لنک شیئر کرنے کے لیے
+            // رجسٹریشن لنک شیئر کرنے کے لیے اصل لنک
             HomeButton("🔗 رجسٹریشن لنک شیئر کریں", onClick = {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "السلام علیکم! رشتہ نکاح کے لیے رجسٹریشن فارم یہاں بھریں:\nhttps://your-github-username.github.io/your-repo-name")
+                    putExtra(Intent.EXTRA_TEXT, "السلام علیکم! رشتہ نکاح کے لیے رجسٹریشن فارم یہاں بھریں:\nhttps://miutec01-source.github.io/rishtanikah/")
                 }
                 context.startActivity(Intent.createChooser(shareIntent, "فارم شیئر کریں"))
             })
