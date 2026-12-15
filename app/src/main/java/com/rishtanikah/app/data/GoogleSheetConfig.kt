@@ -1,6 +1,6 @@
 package com.rishtanikah.app.data
 
 object GoogleSheetConfig {
-    // یہاں اپنا Google Apps Script Web App URL پیسٹ کریں
-    const val WEB_APP_URL = "YOUR_GOOGLE_SCRIPT_URL_HERE"
+    // آپ کا گوگل ایپس اسکرپٹ یو آر ایل
+    const val WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzPQCq4J68n7kVReWjZqBS1HZvbBMqqitQuSQRKRfXinsS95aHxyF4ZScbTP4IO4jZl/exec"
 }
