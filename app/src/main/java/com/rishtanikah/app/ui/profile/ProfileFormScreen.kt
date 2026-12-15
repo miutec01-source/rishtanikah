@@ -1,6 +1,7 @@
 package com.rishtanikah.app.ui.profile
 
 import android.net.Uri
+import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -28,15 +29,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
-import com.rishtanikah.app.data.SupabaseClient
 import com.rishtanikah.app.data.models.Profile
 import com.rishtanikah.app.data.repository.RishtaRepository
 import com.rishtanikah.app.ui.theme.GreenPrimary
-import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class ProfileViewModel : ViewModel() {
     private val repository = RishtaRepository()
@@ -53,13 +51,10 @@ class ProfileViewModel : ViewModel() {
         }
     }
 
-    private suspend fun uploadImage(uri: Uri, context: android.content.Context): String? {
+    private fun uriToBase64(uri: Uri, context: android.content.Context): String? {
         return try {
             val bytes = context.contentResolver.openInputStream(uri)?.readBytes() ?: return null
-            val fileName = "${UUID.randomUUID()}.jpg"
-            val bucket = SupabaseClient.client.storage.from("profile_photos")
-            bucket.upload(fileName, bytes)
-            bucket.publicUrl(fileName)
+            Base64.encodeToString(bytes, Base64.DEFAULT)
         } catch (e: Exception) {
             null
         }
@@ -71,9 +66,10 @@ class ProfileViewModel : ViewModel() {
             try {
                 var finalProfile = profile
                 if (imageUri != null) {
-                    val url = uploadImage(imageUri, context)
-                    if (url != null) {
-                        finalProfile = profile.copy(photoUrl = url)
+                    val base64 = uriToBase64(imageUri, context)
+                    if (base64 != null) {
+                        // ڈیٹا بیس میں ہم بیس 64 ہی بھیجیں گے جیسے ویب فارم میں بھیج رہے ہیں
+                        finalProfile = profile.copy(photoUrl = "data:image/jpeg;base64,$base64")
                     }
                 }
                 
@@ -115,16 +111,28 @@ fun ProfileFormScreen(
     val scrollState = rememberScrollState()
 
     var name by remember { mutableStateOf("") }
+    var cnic by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf("male") }
     var age by remember { mutableStateOf("") }
+    var maslak by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var caste by remember { mutableStateOf("") }
-    var maritalStatus by remember { mutableStateOf("") }
+    var maritalStatus by remember { mutableStateOf("غیر شادی شدہ") }
     var education by remember { mutableStateOf("") }
     var occupation by remember { mutableStateOf("") }
+    var monthlyIncome by remember { mutableStateOf("") }
     var height by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
+    
+    var siblingsTotal by remember { mutableStateOf("") }
+    var siblingsMarried by remember { mutableStateOf("") }
+    var siblingsUnmarried by remember { mutableStateOf("") }
+    var fatherAlive by remember { mutableStateOf("حیات") }
+    var motherAlive by remember { mutableStateOf("حیات") }
+    var childrenDetails by remember { mutableStateOf("") }
+    var childrenCustody by remember { mutableStateOf("") }
+
     var photoUrl by remember { mutableStateOf<String?>(null) }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -148,10 +156,17 @@ fun ProfileFormScreen(
 
     LaunchedEffect(existingProfile) {
         existingProfile?.let { p ->
-            name = p.name; gender = p.gender; age = p.age.toString()
-            city = p.city; caste = p.caste; maritalStatus = p.maritalStatus
-            education = p.education; occupation = p.occupation; height = p.height
-            phone = p.phone; photoUrl = p.photoUrl; notes = p.notes ?: ""
+            name = p.name; cnic = p.cnic ?: ""; gender = p.gender; age = p.age.toString()
+            maslak = p.maslak ?: ""; city = p.city; caste = p.caste; maritalStatus = p.maritalStatus
+            education = p.education; occupation = p.occupation; monthlyIncome = p.monthlyIncome ?: ""
+            height = p.height; phone = p.phone; photoUrl = p.photoUrl; notes = p.notes ?: ""
+            siblingsTotal = p.siblingsTotal?.toString() ?: ""
+            siblingsMarried = p.siblingsMarried?.toString() ?: ""
+            siblingsUnmarried = p.siblingsUnmarried?.toString() ?: ""
+            fatherAlive = p.fatherAlive ?: "حیات"
+            motherAlive = p.motherAlive ?: "حیات"
+            childrenDetails = p.childrenDetails ?: ""
+            childrenCustody = p.childrenCustody ?: ""
             prefAgeMin = p.preferredAgeMin?.toString() ?: ""
             prefAgeMax = p.preferredAgeMax?.toString() ?: ""
             prefCity = p.preferredCity ?: ""; prefCaste = p.preferredCaste ?: ""
@@ -216,9 +231,10 @@ fun ProfileFormScreen(
             Text("تصویر منتخب کریں", modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp), fontSize = 12.sp, color = GreenPrimary)
 
             Spacer(modifier = Modifier.height(24.dp))
-            Text("امیدوار کی معلومات", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = GreenPrimary)
+            SectionTitle("بنیادی معلومات")
             
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("مکمل نام") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = cnic, onValueChange = { cnic = it }, label = { Text("شناختی کارڈ نمبر") }, modifier = Modifier.fillMaxWidth())
             
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
                 Text("لڑکا"); RadioButton(selected = gender == "male", onClick = { gender = "male" })
@@ -227,17 +243,50 @@ fun ProfileFormScreen(
             }
             
             OutlinedTextField(value = age, onValueChange = { age = it }, label = { Text("عمر") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = maslak, onValueChange = { maslak = it }, label = { Text("مسلک") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("شہر") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = caste, onValueChange = { caste = it }, label = { Text("قوم / برادری") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = maritalStatus, onValueChange = { maritalStatus = it }, label = { Text("ازدواجی حیثیت") }, modifier = Modifier.fillMaxWidth())
+            
+            Text("ازدواجی حیثیت", modifier = Modifier.padding(top = 8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                Text("طلاق یافتہ"); RadioButton(selected = maritalStatus == "طلاق یافتہ", onClick = { maritalStatus = "طلاق یافتہ" })
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("بیوہ"); RadioButton(selected = maritalStatus == "بیوہ / رنڈوا", onClick = { maritalStatus = "بیوہ / رنڈوا" })
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("غیر شادی شدہ"); RadioButton(selected = maritalStatus == "غیر شادی شدہ", onClick = { maritalStatus = "غیر شادی شدہ" })
+            }
+
             OutlinedTextField(value = education, onValueChange = { education = it }, label = { Text("تعلیم") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = occupation, onValueChange = { occupation = it }, label = { Text("پیشہ") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = monthlyIncome, onValueChange = { monthlyIncome = it }, label = { Text("ماہانہ آمدن") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = height, onValueChange = { height = it }, label = { Text("قد") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("موبائل نمبر") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("امیدوار کے بارے میں اضافی معلومات") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
 
             Spacer(modifier = Modifier.height(24.dp))
-            Text("شریک حیات کی ترجیحات", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = GreenPrimary)
+            SectionTitle("فیملی کی تفصیلات")
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = siblingsUnmarried, onValueChange = { siblingsUnmarried = it }, label = { Text("غیر شادی شدہ") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = siblingsMarried, onValueChange = { siblingsMarried = it }, label = { Text("شادی شدہ") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = siblingsTotal, onValueChange = { siblingsTotal = it }, label = { Text("کل بہن بھائی") }, modifier = Modifier.weight(1f))
+            }
+            
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                Text("والد حیات ہیں؟")
+                Checkbox(checked = fatherAlive == "حیات", onCheckedChange = { fatherAlive = if (it) "حیات" else "وفات" })
+                Spacer(modifier = Modifier.width(16.dp))
+                Text("والدہ حیات ہیں؟")
+                Checkbox(checked = motherAlive == "حیات", onCheckedChange = { motherAlive = if (it) "حیات" else "وفات" })
+            }
+
+            if (maritalStatus != "غیر شادی شدہ") {
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionTitle("بچوں کی تفصیل")
+                OutlinedTextField(value = childrenDetails, onValueChange = { childrenDetails = it }, label = { Text("بچوں کی تعداد اور عمر") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = childrenCustody, onValueChange = { childrenCustody = it }, label = { Text("کفالت کی تفصیل") }, modifier = Modifier.fillMaxWidth())
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            SectionTitle("شریک حیات کی ترجیحات")
             
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = prefAgeMin, onValueChange = { prefAgeMin = it }, label = { Text("کم از کم عمر") }, modifier = Modifier.weight(1f))
@@ -246,10 +295,9 @@ fun ProfileFormScreen(
             OutlinedTextField(value = prefCity, onValueChange = { prefCity = it }, label = { Text("پسندیدہ شہر") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = prefCaste, onValueChange = { prefCaste = it }, label = { Text("پسندیدہ قوم") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = prefEducation, onValueChange = { prefEducation = it }, label = { Text("پسندیدہ تعلیم") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = prefMaritalStatus, onValueChange = { prefMaritalStatus = it }, label = { Text("پسندیدہ ازدواجی حیثیت") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = additionalRequirements, onValueChange = { additionalRequirements = it }, label = { Text("دیگر شرائط") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             if (saveStatus is SaveStatus.Loading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = GreenPrimary)
@@ -258,7 +306,8 @@ fun ProfileFormScreen(
                     onClick = {
                         if (name.isBlank() || phone.isBlank()) return@Button
                         val profileData = Profile(
-                            id = profileId, registrationNo = existingProfile?.registrationNo, name = name, gender = gender, age = age.toIntOrNull() ?: 0, city = city, caste = caste, maritalStatus = maritalStatus, education = education, occupation = occupation, height = height, phone = phone, photoUrl = photoUrl, notes = notes,
+                            id = profileId, registrationNo = existingProfile?.registrationNo, name = name, cnic = cnic, gender = gender, age = age.toIntOrNull() ?: 0, maslak = maslak, city = city, caste = caste, maritalStatus = maritalStatus, education = education, occupation = occupation, monthlyIncome = monthlyIncome, height = height, phone = phone, photoUrl = photoUrl, notes = notes,
+                            siblingsTotal = siblingsTotal.toIntOrNull(), siblingsMarried = siblingsMarried.toIntOrNull(), siblingsUnmarried = siblingsUnmarried.toIntOrNull(), fatherAlive = fatherAlive, motherAlive = motherAlive, childrenDetails = childrenDetails, childrenCustody = childrenCustody,
                             preferredAgeMin = prefAgeMin.toIntOrNull(), preferredAgeMax = prefAgeMax.toIntOrNull(), preferredCity = prefCity, preferredCaste = prefCaste, preferredEducation = prefEducation, preferredMaritalStatus = prefMaritalStatus, additionalRequirements = additionalRequirements,
                             status = existingProfile?.status ?: "approved"
                         )
@@ -276,4 +325,9 @@ fun ProfileFormScreen(
             Spacer(modifier = Modifier.height(40.dp))
         }
     }
+}
+
+@Composable
+fun SectionTitle(title: String) {
+    Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = GreenPrimary, modifier = Modifier.padding(vertical = 8.dp))
 }

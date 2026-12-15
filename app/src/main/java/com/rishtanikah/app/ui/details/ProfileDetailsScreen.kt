@@ -212,13 +212,34 @@ fun ProfileDetailsScreen(
                 DetailSection("بنیادی معلومات") {
                     DetailRow("صنف", if (p.gender == "male") "لڑکا" else "لڑکی")
                     DetailRow("عمر", "${p.age} سال")
+                    DetailRow("شناختی کارڈ", p.cnic ?: "-")
+                    DetailRow("مسلک", p.maslak ?: "-")
                     DetailRow("شہر", p.city)
                     DetailRow("قوم / برادری", p.caste)
                     DetailRow("ازدواجی حیثیت", p.maritalStatus)
                     DetailRow("تعلیم", p.education)
                     DetailRow("پیشہ", p.occupation)
+                    DetailRow("ماہانہ آمدن", p.monthlyIncome ?: "-")
                     DetailRow("قد", p.height)
                     DetailRow("فون نمبر", p.phone)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                DetailSection("فیملی کی تفصیلات") {
+                    DetailRow("کل بہن بھائی", p.siblingsTotal?.toString() ?: "-")
+                    DetailRow("شادی شدہ", p.siblingsMarried?.toString() ?: "-")
+                    DetailRow("غیر شادی شدہ", p.siblingsUnmarried?.toString() ?: "-")
+                    DetailRow("والد کی حالت", p.fatherAlive ?: "-")
+                    DetailRow("والدہ کی حالت", p.motherAlive ?: "-")
+                }
+
+                if (p.maritalStatus != "غیر شادی شدہ") {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    DetailSection("بچوں کی تفصیل") {
+                        DetailRow("تعداد اور عمر", p.childrenDetails ?: "-")
+                        DetailRow("کفالت", p.childrenCustody ?: "-")
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
