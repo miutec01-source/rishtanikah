@@ -1,5 +1,6 @@
 package com.rishtanikah.app.data.repository
 
+import android.util.Log
 import com.rishtanikah.app.data.GoogleSheetConfig
 import com.rishtanikah.app.data.models.Profile
 import com.rishtanikah.app.data.models.ContactLog
@@ -15,22 +16,24 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
 
 class RishtaRepository {
-    private val client = HttpClient(Android) {
-        // ہم سادہ JSON استعمال کریں گے
-    }
+    private val client = HttpClient(Android)
     
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json { 
+        ignoreUnknownKeys = true 
+        coerceInputValues = true // اگر ڈیٹا کی ٹائپ میں تھوڑا فرق ہو تو اسے سنبھال لے گا
+    }
 
     suspend fun getProfiles(): List<Profile> = withContext(Dispatchers.IO) {
         try {
             val response: String = client.get(GoogleSheetConfig.WEB_APP_URL).bodyAsText()
+            Log.d("RishtaRepo", "Data received: $response")
             json.decodeFromString<List<Profile>>(response)
         } catch (e: Exception) {
+            Log.e("RishtaRepo", "Error decoding profiles: ${e.message}")
             emptyList()
         }
     }
 
-    // مخصوص آئی ڈی کے ذریعے پروفائل حاصل کرنے کا فنکشن
     suspend fun getProfileById(id: String): Profile? {
         val all = getProfiles()
         return all.find { it.id == id }
@@ -43,7 +46,7 @@ class RishtaRepository {
                 setBody(data)
             }
         } catch (e: Exception) {
-            // Error handling
+            Log.e("RishtaRepo", "Error inserting profile: ${e.message}")
         }
     }
 
@@ -53,13 +56,17 @@ class RishtaRepository {
             client.post("${GoogleSheetConfig.WEB_APP_URL}?action=update") {
                 setBody(data)
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) { 
+            Log.e("RishtaRepo", "Error updating profile: ${e.message}")
+        }
     }
 
     suspend fun deleteProfile(id: String) = withContext(Dispatchers.IO) {
         try {
             client.get("${GoogleSheetConfig.WEB_APP_URL}?action=delete&id=$id")
-        } catch (e: Exception) { }
+        } catch (e: Exception) { 
+            Log.e("RishtaRepo", "Error deleting profile: ${e.message}")
+        }
     }
 
     suspend fun getStats(): Map<String, Int> {

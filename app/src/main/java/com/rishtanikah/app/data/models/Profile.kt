@@ -8,22 +8,21 @@ data class Profile(
     val id: String? = null,
     @SerialName("registration_no")
     val registrationNo: String? = null,
-    val name: String,
-    val gender: String,
-    val age: Int,
-    val city: String,
-    val caste: String,
+    val name: String = "",
+    val gender: String = "male",
+    val age: Int = 0,
+    val city: String = "",
+    val caste: String = "",
     @SerialName("marital_status")
-    val maritalStatus: String,
-    val education: String,
-    val occupation: String,
-    val height: String,
-    val phone: String,
+    val maritalStatus: String = "غیر شادی شدہ",
+    val education: String = "",
+    val occupation: String = "",
+    val height: String = "",
+    val phone: String = "",
     @SerialName("photo_url")
     val photoUrl: String? = null,
     val notes: String? = null,
     
-    // New Fields Added Previously
     val cnic: String? = null,
     val maslak: String? = null,
     @SerialName("monthly_income")
@@ -36,27 +35,24 @@ data class Profile(
     val childrenDetails: String? = null,
     @SerialName("children_custody")
     val childrenCustody: String? = null,
-
-    // Latest Requirements
-    val complexion: String? = null, // رنگت
-    val address: String? = null, // موجودہ پتہ
+    val complexion: String? = null,
+    val address: String? = null,
     @SerialName("house_status")
-    val houseStatus: String? = null, // رہائش: ذاتی یا کرایہ
+    val houseStatus: String? = null,
     
     @SerialName("brothers_married")
-    val brothersMarried: Int? = null,
+    val brothersMarried: Int? = 0,
     @SerialName("brothers_unmarried")
-    val brothersUnmarried: Int? = null,
+    val brothersUnmarried: Int? = 0,
     @SerialName("sisters_married")
-    val sistersMarried: Int? = null,
+    val sistersMarried: Int? = 0,
     @SerialName("sisters_unmarried")
-    val sistersUnmarried: Int? = null,
+    val sistersUnmarried: Int? = 0,
     
-    val demand: String? = null, // ڈیمانڈ کا حصہ
+    val demand: String? = null,
     @SerialName("household_skills")
-    val householdSkills: String? = null, // گھر کے کام کاج
+    val householdSkills: String? = null,
 
-    // Partner Preferences
     @SerialName("preferred_age_min")
     val preferredAgeMin: Int? = null,
     @SerialName("preferred_age_max")
