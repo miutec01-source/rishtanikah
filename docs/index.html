@@ -10,6 +10,7 @@
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f6f8f6; }
         .section-title { color: #2e7d32; border-bottom: 2px solid #2e7d32; margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; font-weight: bold; }
         input, select, textarea { width: 100%; border: 1px solid #ccc; padding: 0.5rem; border-radius: 0.375rem; margin-top: 0.25rem; }
+        label { font-weight: 500; color: #374151; }
     </style>
 </head>
 <body class="p-4">
@@ -24,22 +25,29 @@
                 <div><label>شناختی کارڈ نمبر</label><input type="text" name="cnic" placeholder="42101-1234567-1"></div>
                 <div><label>صنف</label><select name="gender"><option value="male">لڑکا</option><option value="female">لڑکی</option></select></div>
                 <div><label>عمر</label><input type="number" name="age" required></div>
+                <div><label>رنگت</label><input type="text" name="complexion" placeholder="مثلاً گندمی، گورا"></div>
                 <div><label>مسلک</label><input type="text" name="maslak"></div>
                 <div><label>قوم / برادری</label><input type="text" name="caste" required></div>
+                <div><label>قد</label><input type="text" name="height"></div>
             </div>
 
             <h3 class="section-title">رہائش اور تعلیم</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div><label>شہر</label><input type="text" name="city" required></div>
-                <div><label>تعلیم</label><input type="text" name="education" required></div>
-                <div><label>ازدواجی حیثیت</label>
-                    <select name="maritalStatus" id="maritalStatus">
-                        <option value="غیر شادی شدہ">غیر شادی شدہ</option>
-                        <option value="بیوہ / رنڈوا">بیوہ / رنڈوا</option>
-                        <option value="طلاق یافتہ">طلاق یافتہ</option>
-                    </select>
+            <div class="space-y-4">
+                <div><label>موجودہ پتہ</label><textarea name="address" rows="2"></textarea></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label>شہر</label><input type="text" name="city" required></div>
+                    <div><label>رہائش کی صورتحال</label><select name="houseStatus"><option value="ذاتی">ذاتی</option><option value="کرایہ">کرایہ</option></select></div>
                 </div>
-                <div><label>قد</label><input type="text" name="height"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label>تعلیم</label><input type="text" name="education" required></div>
+                    <div><label>ازدواجی حیثیت</label>
+                        <select name="maritalStatus" id="maritalStatus">
+                            <option value="غیر شادی شدہ">غیر شادی شدہ</option>
+                            <option value="بیوہ / رنڈوا">بیوہ / رنڈوا</option>
+                            <option value="طلاق یافتہ">طلاق یافتہ</option>
+                        </select>
+                    </div>
+                </div>
             </div>
 
             <h3 class="section-title">روزگار اور آمدن</h3>
@@ -48,11 +56,15 @@
                 <div><label>ماہانہ آمدن</label><input type="text" name="monthlyIncome" placeholder="مثلاً 50,000"></div>
             </div>
 
+            <h3 class="section-title">گھر کے کام کاج (صرف خواتین کے لیے)</h3>
+            <div><label>کون کون سے کام آتے ہیں؟</label><textarea name="householdSkills" placeholder="مثلاً کھانا پکانا، سلائی کڑھائی وغیرہ" rows="2"></textarea></div>
+
             <h3 class="section-title">فیملی کی تفصیلات</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div><label>کل بہن بھائی</label><input type="number" name="siblingsTotal"></div>
-                <div><label>شادی شدہ</label><input type="number" name="siblingsMarried"></div>
-                <div><label>غیر شادی شدہ</label><input type="number" name="siblingsUnmarried"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label>شادی شدہ بھائی</label><input type="number" name="brothersMarried" value="0"></div>
+                <div><label>غیر شادی شدہ بھائی</label><input type="number" name="brothersUnmarried" value="0"></div>
+                <div><label>شادی شدہ بہنیں</label><input type="number" name="sistersMarried" value="0"></div>
+                <div><label>غیر شادی شدہ بہنیں</label><input type="number" name="sistersUnmarried" value="0"></div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <div><label>والد کی حالت</label><select name="fatherAlive"><option value="حیات">حیات</option><option value="وفات">وفات</option></select></div>
@@ -66,6 +78,9 @@
                     <div><label>کفالت کی تفصیل</label><textarea name="childrenCustody" rows="2"></textarea></div>
                 </div>
             </div>
+
+            <h3 class="section-title">ڈیمانڈ (مطالبات)</h3>
+            <div><label>آپ کے مطالبات یا خاص ضروریات</label><textarea name="demand" placeholder="مثلاً رہائش الگ ہو، یا کوئی خاص تعلیم" rows="3"></textarea></div>
 
             <h3 class="section-title">رابطہ اور تصویر</h3>
             <div><label>فون نمبر (WhatsApp)</label><input type="tel" name="phone" required></div>
@@ -86,7 +101,6 @@
         const maritalStatus = document.getElementById('maritalStatus');
         const divChildren = document.getElementById('div-children');
 
-        // شادی شدہ نہ ہونے کی صورت میں بچوں کا حصہ دکھانا
         maritalStatus.addEventListener('change', () => {
             if (maritalStatus.value !== 'غیر شادی شدہ') {
                 divChildren.classList.remove('hidden');
@@ -95,7 +109,6 @@
             }
         });
 
-        // تصویر کو Base64 میں تبدیل کرنا
         document.getElementById('photoFile').addEventListener('change', function(e) {
             const file = e.target.files[0];
             const reader = new FileReader();

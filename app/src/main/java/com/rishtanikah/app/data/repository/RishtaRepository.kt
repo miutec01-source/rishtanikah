@@ -30,6 +30,12 @@ class RishtaRepository {
         }
     }
 
+    // مخصوص آئی ڈی کے ذریعے پروفائل حاصل کرنے کا فنکشن
+    suspend fun getProfileById(id: String): Profile? {
+        val all = getProfiles()
+        return all.find { it.id == id }
+    }
+
     suspend fun insertProfile(profile: Profile) = withContext(Dispatchers.IO) {
         try {
             val data = json.encodeToString(profile)
@@ -41,13 +47,10 @@ class RishtaRepository {
         }
     }
 
-    // اسٹیٹس اپ ڈیٹ کرنے کے لیے (Approved/Rejected)
     suspend fun updateProfile(profile: Profile) = withContext(Dispatchers.IO) {
-        // گوگل شیٹ میں اپ ڈیٹ کے لیے ہم ایک مخصوص ایکشن بھیجیں گے
         try {
             val data = json.encodeToString(profile)
-            client.post(GoogleSheetConfig.WEB_APP_URL) {
-                parameter("action", "update")
+            client.post("${GoogleSheetConfig.WEB_APP_URL}?action=update") {
                 setBody(data)
             }
         } catch (e: Exception) { }
@@ -55,14 +58,10 @@ class RishtaRepository {
 
     suspend fun deleteProfile(id: String) = withContext(Dispatchers.IO) {
         try {
-            client.post(GoogleSheetConfig.WEB_APP_URL) {
-                parameter("action", "delete")
-                parameter("id", id)
-            }
+            client.get("${GoogleSheetConfig.WEB_APP_URL}?action=delete&id=$id")
         } catch (e: Exception) { }
     }
 
-    // سٹیٹسٹکس (Stats) کے لیے
     suspend fun getStats(): Map<String, Int> {
         val all = getProfiles()
         return mapOf(
@@ -74,7 +73,6 @@ class RishtaRepository {
         )
     }
 
-    // کانٹیکٹ لاگز فی الحال لوکل یا شیٹ میں رکھے جا سکتے ہیں
     suspend fun getContactLogs(): List<ContactLog> = emptyList()
     suspend fun insertContactLog(log: ContactLog) { }
 }

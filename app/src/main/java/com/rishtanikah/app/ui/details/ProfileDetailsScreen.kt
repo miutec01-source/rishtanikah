@@ -212,26 +212,42 @@ fun ProfileDetailsScreen(
                 DetailSection("بنیادی معلومات") {
                     DetailRow("صنف", if (p.gender == "male") "لڑکا" else "لڑکی")
                     DetailRow("عمر", "${p.age} سال")
+                    DetailRow("رنگت", p.complexion ?: "-")
                     DetailRow("شناختی کارڈ", p.cnic ?: "-")
                     DetailRow("مسلک", p.maslak ?: "-")
-                    DetailRow("شہر", p.city)
                     DetailRow("قوم / برادری", p.caste)
-                    DetailRow("ازدواجی حیثیت", p.maritalStatus)
-                    DetailRow("تعلیم", p.education)
-                    DetailRow("پیشہ", p.occupation)
-                    DetailRow("ماہانہ آمدن", p.monthlyIncome ?: "-")
                     DetailRow("قد", p.height)
                     DetailRow("فون نمبر", p.phone)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
+                DetailSection("رہائش اور تعلیم") {
+                    DetailRow("موجودہ پتہ", p.address ?: "-")
+                    DetailRow("شہر", p.city)
+                    DetailRow("رہائش کی صورتحال", p.houseStatus ?: "-")
+                    DetailRow("تعلیم", p.education)
+                    DetailRow("ازدواجی حیثیت", p.maritalStatus)
+                    DetailRow("پیشہ", p.occupation)
+                    DetailRow("ماہانہ آمدن", p.monthlyIncome ?: "-")
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
                 DetailSection("فیملی کی تفصیلات") {
-                    DetailRow("کل بہن بھائی", p.siblingsTotal?.toString() ?: "-")
-                    DetailRow("شادی شدہ", p.siblingsMarried?.toString() ?: "-")
-                    DetailRow("غیر شادی شدہ", p.siblingsUnmarried?.toString() ?: "-")
+                    DetailRow("شادی شدہ بھائی", p.brothersMarried?.toString() ?: "0")
+                    DetailRow("غیر شادی شدہ بھائی", p.brothersUnmarried?.toString() ?: "0")
+                    DetailRow("شادی شدہ بہنیں", p.sistersMarried?.toString() ?: "0")
+                    DetailRow("غیر شادی شدہ بہنیں", p.sistersUnmarried?.toString() ?: "0")
                     DetailRow("والد کی حالت", p.fatherAlive ?: "-")
                     DetailRow("والدہ کی حالت", p.motherAlive ?: "-")
+                }
+
+                if (p.gender == "female" && !p.householdSkills.isNullOrEmpty()) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    DetailSection("گھر کے کام کاج") {
+                        Text(p.householdSkills ?: "-", fontSize = 15.sp)
+                    }
                 }
 
                 if (p.maritalStatus != "غیر شادی شدہ") {
@@ -239,6 +255,13 @@ fun ProfileDetailsScreen(
                     DetailSection("بچوں کی تفصیل") {
                         DetailRow("تعداد اور عمر", p.childrenDetails ?: "-")
                         DetailRow("کفالت", p.childrenCustody ?: "-")
+                    }
+                }
+
+                if (!p.demand.isNullOrEmpty()) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    DetailSection("ڈیمانڈ (مطالبات)") {
+                        Text(p.demand ?: "-", fontSize = 15.sp)
                     }
                 }
 
@@ -338,7 +361,7 @@ fun DetailRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(value, fontWeight = FontWeight.Medium)
-        Text(label, color = Color.Gray)
+        Text(value, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Start)
+        Text(label, color = Color.Gray, modifier = Modifier.padding(start = 8.dp))
     }
 }

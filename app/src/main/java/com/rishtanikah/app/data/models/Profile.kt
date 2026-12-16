@@ -23,25 +23,38 @@ data class Profile(
     val photoUrl: String? = null,
     val notes: String? = null,
     
-    // New Fields
+    // New Fields Added Previously
     val cnic: String? = null,
     val maslak: String? = null,
     @SerialName("monthly_income")
     val monthlyIncome: String? = null,
-    @SerialName("siblings_total")
-    val siblingsTotal: Int? = null,
-    @SerialName("siblings_married")
-    val siblingsMarried: Int? = null,
-    @SerialName("siblings_unmarried")
-    val siblingsUnmarried: Int? = null,
     @SerialName("father_alive")
-    val fatherAlive: String? = null, // "حیات" یا "وفات"
+    val fatherAlive: String? = null,
     @SerialName("mother_alive")
-    val motherAlive: String? = null, // "حیات" یا "وفات"
+    val motherAlive: String? = null,
     @SerialName("children_details")
     val childrenDetails: String? = null,
     @SerialName("children_custody")
     val childrenCustody: String? = null,
+
+    // Latest Requirements
+    val complexion: String? = null, // رنگت
+    val address: String? = null, // موجودہ پتہ
+    @SerialName("house_status")
+    val houseStatus: String? = null, // رہائش: ذاتی یا کرایہ
+    
+    @SerialName("brothers_married")
+    val brothersMarried: Int? = null,
+    @SerialName("brothers_unmarried")
+    val brothersUnmarried: Int? = null,
+    @SerialName("sisters_married")
+    val sistersMarried: Int? = null,
+    @SerialName("sisters_unmarried")
+    val sistersUnmarried: Int? = null,
+    
+    val demand: String? = null, // ڈیمانڈ کا حصہ
+    @SerialName("household_skills")
+    val householdSkills: String? = null, // گھر کے کام کاج
 
     // Partner Preferences
     @SerialName("preferred_age_min")
