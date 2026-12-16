@@ -68,7 +68,6 @@ class ProfileViewModel : ViewModel() {
                 if (imageUri != null) {
                     val base64 = uriToBase64(imageUri, context)
                     if (base64 != null) {
-                        // ڈیٹا بیس میں ہم بیس 64 ہی بھیجیں گے جیسے ویب فارم میں بھیج رہے ہیں
                         finalProfile = profile.copy(photoUrl = "data:image/jpeg;base64,$base64")
                     }
                 }
@@ -114,8 +113,11 @@ fun ProfileFormScreen(
     var cnic by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf("male") }
     var age by remember { mutableStateOf("") }
+    var complexion by remember { mutableStateOf("") }
     var maslak by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var houseStatus by remember { mutableStateOf("ذاتی") }
     var caste by remember { mutableStateOf("") }
     var maritalStatus by remember { mutableStateOf("غیر شادی شدہ") }
     var education by remember { mutableStateOf("") }
@@ -123,11 +125,14 @@ fun ProfileFormScreen(
     var monthlyIncome by remember { mutableStateOf("") }
     var height by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+    var householdSkills by remember { mutableStateOf("") }
+    var demand by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     
-    var siblingsTotal by remember { mutableStateOf("") }
-    var siblingsMarried by remember { mutableStateOf("") }
-    var siblingsUnmarried by remember { mutableStateOf("") }
+    var brothersMarried by remember { mutableStateOf("0") }
+    var brothersUnmarried by remember { mutableStateOf("0") }
+    var sistersMarried by remember { mutableStateOf("0") }
+    var sistersUnmarried by remember { mutableStateOf("0") }
     var fatherAlive by remember { mutableStateOf("حیات") }
     var motherAlive by remember { mutableStateOf("حیات") }
     var childrenDetails by remember { mutableStateOf("") }
@@ -157,12 +162,15 @@ fun ProfileFormScreen(
     LaunchedEffect(existingProfile) {
         existingProfile?.let { p ->
             name = p.name; cnic = p.cnic ?: ""; gender = p.gender; age = p.age.toString()
-            maslak = p.maslak ?: ""; city = p.city; caste = p.caste; maritalStatus = p.maritalStatus
-            education = p.education; occupation = p.occupation; monthlyIncome = p.monthlyIncome ?: ""
-            height = p.height; phone = p.phone; photoUrl = p.photoUrl; notes = p.notes ?: ""
-            siblingsTotal = p.siblingsTotal?.toString() ?: ""
-            siblingsMarried = p.siblingsMarried?.toString() ?: ""
-            siblingsUnmarried = p.siblingsUnmarried?.toString() ?: ""
+            complexion = p.complexion ?: ""; maslak = p.maslak ?: ""; city = p.city
+            address = p.address ?: ""; houseStatus = p.houseStatus ?: "ذاتی"; caste = p.caste
+            maritalStatus = p.maritalStatus; education = p.education; occupation = p.occupation
+            monthlyIncome = p.monthlyIncome ?: ""; height = p.height; phone = p.phone
+            householdSkills = p.householdSkills ?: ""; demand = p.demand ?: ""; photoUrl = p.photoUrl; notes = p.notes ?: ""
+            brothersMarried = p.brothersMarried?.toString() ?: "0"
+            brothersUnmarried = p.brothersUnmarried?.toString() ?: "0"
+            sistersMarried = p.sistersMarried?.toString() ?: "0"
+            sistersUnmarried = p.sistersUnmarried?.toString() ?: "0"
             fatherAlive = p.fatherAlive ?: "حیات"
             motherAlive = p.motherAlive ?: "حیات"
             childrenDetails = p.childrenDetails ?: ""
@@ -242,9 +250,22 @@ fun ProfileFormScreen(
                 Text("لڑکی"); RadioButton(selected = gender == "female", onClick = { gender = "female" })
             }
             
-            OutlinedTextField(value = age, onValueChange = { age = it }, label = { Text("عمر") }, modifier = Modifier.fillMaxWidth())
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = complexion, onValueChange = { complexion = it }, label = { Text("رنگت") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = age, onValueChange = { age = it }, label = { Text("عمر") }, modifier = Modifier.weight(1f))
+            }
             OutlinedTextField(value = maslak, onValueChange = { maslak = it }, label = { Text("مسلک") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("شہر") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("موجودہ پتہ") }, modifier = Modifier.fillMaxWidth())
+            
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                Text("ذاتی"); RadioButton(selected = houseStatus == "ذاتی", onClick = { houseStatus = "ذاتی" })
+                Spacer(modifier = Modifier.width(16.dp))
+                Text("کرایہ"); RadioButton(selected = houseStatus == "کرایہ", onClick = { houseStatus = "کرایہ" })
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("رہائش:")
+            }
+            
             OutlinedTextField(value = caste, onValueChange = { caste = it }, label = { Text("قوم / برادری") }, modifier = Modifier.fillMaxWidth())
             
             Text("ازدواجی حیثیت", modifier = Modifier.padding(top = 8.dp))
@@ -257,33 +278,49 @@ fun ProfileFormScreen(
             }
 
             OutlinedTextField(value = education, onValueChange = { education = it }, label = { Text("تعلیم") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = occupation, onValueChange = { occupation = it }, label = { Text("پیشہ") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = occupation, onValueChange = { occupation = it }, label = { Text("پیشہ / ملازمہ") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = monthlyIncome, onValueChange = { monthlyIncome = it }, label = { Text("ماہانہ آمدن") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = height, onValueChange = { height = it }, label = { Text("قد") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("موبائل نمبر") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("موبائل نمبر (WhatsApp)") }, modifier = Modifier.fillMaxWidth())
+
+            if (gender == "female") {
+                OutlinedTextField(value = householdSkills, onValueChange = { householdSkills = it }, label = { Text("گھر کے کام کاج") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
             SectionTitle("فیملی کی تفصیلات")
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = siblingsUnmarried, onValueChange = { siblingsUnmarried = it }, label = { Text("غیر شادی شدہ") }, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = siblingsMarried, onValueChange = { siblingsMarried = it }, label = { Text("شادی شدہ") }, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = siblingsTotal, onValueChange = { siblingsTotal = it }, label = { Text("کل بہن بھائی") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = brothersUnmarried, onValueChange = { brothersUnmarried = it }, label = { Text("غیر شادی شدہ بھائی") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = brothersMarried, onValueChange = { brothersMarried = it }, label = { Text("شادی شدہ بھائی") }, modifier = Modifier.weight(1f))
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = sistersUnmarried, onValueChange = { sistersUnmarried = it }, label = { Text("غیر شادی شدہ بہنیں") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = sistersMarried, onValueChange = { sistersMarried = it }, label = { Text("شادی شدہ بہنیں") }, modifier = Modifier.weight(1f))
             }
             
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                Text("والد حیات ہیں؟")
-                Checkbox(checked = fatherAlive == "حیات", onCheckedChange = { fatherAlive = if (it) "حیات" else "وفات" })
+                Text("حیات"); RadioButton(selected = fatherAlive == "حیات", onClick = { fatherAlive = "حیات" })
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("وفات"); RadioButton(selected = fatherAlive == "وفات", onClick = { fatherAlive = "وفات" })
                 Spacer(modifier = Modifier.width(16.dp))
-                Text("والدہ حیات ہیں؟")
-                Checkbox(checked = motherAlive == "حیات", onCheckedChange = { motherAlive = if (it) "حیات" else "وفات" })
+                Text("والد:")
+            }
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                Text("حیات"); RadioButton(selected = motherAlive == "حیات", onClick = { motherAlive = "حیات" })
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("وفات"); RadioButton(selected = motherAlive == "وفات", onClick = { motherAlive = "وفات" })
+                Spacer(modifier = Modifier.width(16.dp))
+                Text("والدہ:")
             }
 
             if (maritalStatus != "غیر شادی شدہ") {
-                Spacer(modifier = Modifier.height(16.dp))
-                SectionTitle("بچوں کی تفصیل")
-                OutlinedTextField(value = childrenDetails, onValueChange = { childrenDetails = it }, label = { Text("بچوں کی تعداد اور عمر") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = childrenCustody, onValueChange = { childrenCustody = it }, label = { Text("کفالت کی تفصیل") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = childrenDetails, onValueChange = { childrenDetails = it }, label = { Text("بچوں کی تفصیل") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = childrenCustody, onValueChange = { childrenCustody = it }, label = { Text("کفالت") }, modifier = Modifier.fillMaxWidth())
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            SectionTitle("مطالبات (Demand)")
+            OutlinedTextField(value = demand, onValueChange = { demand = it }, label = { Text("آپ کی ڈیمانڈ") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
 
             Spacer(modifier = Modifier.height(24.dp))
             SectionTitle("شریک حیات کی ترجیحات")
@@ -306,8 +343,8 @@ fun ProfileFormScreen(
                     onClick = {
                         if (name.isBlank() || phone.isBlank()) return@Button
                         val profileData = Profile(
-                            id = profileId, registrationNo = existingProfile?.registrationNo, name = name, cnic = cnic, gender = gender, age = age.toIntOrNull() ?: 0, maslak = maslak, city = city, caste = caste, maritalStatus = maritalStatus, education = education, occupation = occupation, monthlyIncome = monthlyIncome, height = height, phone = phone, photoUrl = photoUrl, notes = notes,
-                            siblingsTotal = siblingsTotal.toIntOrNull(), siblingsMarried = siblingsMarried.toIntOrNull(), siblingsUnmarried = siblingsUnmarried.toIntOrNull(), fatherAlive = fatherAlive, motherAlive = motherAlive, childrenDetails = childrenDetails, childrenCustody = childrenCustody,
+                            id = profileId, registrationNo = existingProfile?.registrationNo, name = name, cnic = cnic, gender = gender, age = age.toIntOrNull() ?: 0, complexion = complexion, maslak = maslak, city = city, address = address, houseStatus = houseStatus, caste = caste, maritalStatus = maritalStatus, education = education, occupation = occupation, monthlyIncome = monthlyIncome, height = height, phone = phone, householdSkills = householdSkills, demand = demand, photoUrl = photoUrl, notes = notes,
+                            brothersMarried = brothersMarried.toIntOrNull() ?: 0, brothersUnmarried = brothersUnmarried.toIntOrNull() ?: 0, sistersMarried = sistersMarried.toIntOrNull() ?: 0, sistersUnmarried = sistersUnmarried.toIntOrNull() ?: 0, fatherAlive = fatherAlive, motherAlive = motherAlive, childrenDetails = childrenDetails, childrenCustody = childrenCustody,
                             preferredAgeMin = prefAgeMin.toIntOrNull(), preferredAgeMax = prefAgeMax.toIntOrNull(), preferredCity = prefCity, preferredCaste = prefCaste, preferredEducation = prefEducation, preferredMaritalStatus = prefMaritalStatus, additionalRequirements = additionalRequirements,
                             status = existingProfile?.status ?: "approved"
                         )
