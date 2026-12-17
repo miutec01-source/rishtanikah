@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -52,9 +54,7 @@ class DetailsViewModel : ViewModel() {
             _isLoading.value = true
             try {
                 _profile.value = repository.getProfileById(id)
-            } catch (e: Exception) {
-                // Error handling
-            } finally {
+            } catch (e: Exception) { } finally {
                 _isLoading.value = false
             }
         }
@@ -87,6 +87,40 @@ class DetailsViewModel : ViewModel() {
                 )
             )
         }
+    }
+
+    fun shareProfile(profile: Profile, context: android.content.Context) {
+        val text = """
+            *رشتہ پروفائل (${profile.registrationNo})*
+            
+            نام: ${profile.name}
+            عمر: ${profile.age} سال
+            صنف: ${if (profile.gender == "male") "لڑکا" else "لڑکی"}
+            رنگت: ${profile.complexion ?: "-"}
+            شہر: ${profile.city}
+            قوم / برادری: ${profile.caste}
+            مسلک: ${profile.maslak ?: "-"}
+            ازدواجی حیثیت: ${profile.maritalStatus}
+            تعلیم: ${profile.education}
+            پیشہ: ${profile.occupation}
+            ماہانہ آمدن: ${profile.monthlyIncome ?: "-"}
+            قد: ${profile.height}
+            
+            *فیملی تفصیلات:*
+            والد: ${profile.fatherAlive ?: "-"}
+            والدہ: ${profile.motherAlive ?: "-"}
+            بھائی (شادی شدہ/غیر): ${profile.brothersMarried ?: 0}/${profile.brothersUnmarried ?: 0}
+            بہنیں (شادی شدہ/غیر): ${profile.sistersMarried ?: 0}/${profile.sistersUnmarried ?: 0}
+            
+            *مطالبات:*
+            ${profile.demand ?: "-"}
+        """.trimIndent()
+        
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(Intent.createChooser(intent, "پروفائل شیئر کریں"))
     }
 }
 
@@ -140,8 +174,11 @@ fun ProfileDetailsScreen(
                     }
                 },
                 actions = {
-                    profile?.id?.let { id ->
-                        IconButton(onClick = { onNavigateToEdit(id) }) {
+                    profile?.let { p ->
+                        IconButton(onClick = { viewModel.shareProfile(p, context) }) {
+                            Icon(Icons.Default.Share, contentDescription = "شیئر")
+                        }
+                        IconButton(onClick = { onNavigateToEdit(p.id!!) }) {
                             Icon(Icons.Default.Edit, contentDescription = "ایڈٹ")
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
@@ -174,15 +211,14 @@ fun ProfileDetailsScreen(
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
-                horizontalAlignment = Alignment.End
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Profile Photo
                 Box(
                     modifier = Modifier
-                        .size(120.dp)
-                        .align(Alignment.CenterHorizontally)
+                        .size(140.dp)
                         .clip(CircleShape)
-                        .border(2.dp, GreenPrimary, CircleShape),
+                        .border(3.dp, GreenPrimary, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (!p.photoUrl.isNullOrEmpty()) {
@@ -196,7 +232,7 @@ fun ProfileDetailsScreen(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            modifier = Modifier.size(60.dp),
+                            modifier = Modifier.size(80.dp),
                             tint = Color.Gray
                         )
                     }
@@ -204,10 +240,10 @@ fun ProfileDetailsScreen(
                 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("رجسٹریشن نمبر: ${p.registrationNo ?: "-"}", color = Color.Gray, fontSize = 14.sp)
-                Text(p.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+                Text("رجسٹریشن نمبر: ${p.registrationNo ?: "-"}", color = Color.Gray, fontSize = 16.sp)
+                Text(p.name, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
                 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 
                 DetailSection("بنیادی معلومات") {
                     DetailRow("صنف", if (p.gender == "male") "لڑکا" else "لڑکی")
@@ -246,7 +282,7 @@ fun ProfileDetailsScreen(
                 if (p.gender == "female" && !p.householdSkills.isNullOrEmpty()) {
                     Spacer(modifier = Modifier.height(16.dp))
                     DetailSection("گھر کے کام کاج") {
-                        Text(p.householdSkills ?: "-", fontSize = 15.sp)
+                        Text(p.householdSkills ?: "-", fontSize = 16.sp, textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
                     }
                 }
 
@@ -261,19 +297,8 @@ fun ProfileDetailsScreen(
                 if (!p.demand.isNullOrEmpty()) {
                     Spacer(modifier = Modifier.height(16.dp))
                     DetailSection("ڈیمانڈ (مطالبات)") {
-                        Text(p.demand ?: "-", fontSize = 15.sp)
+                        Text(p.demand ?: "-", fontSize = 16.sp, textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
                     }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                DetailSection("شریک حیات کی ترجیحات") {
-                    DetailRow("عمر کی حد", "${p.preferredAgeMin ?: "-" } سے ${p.preferredAgeMax ?: "-"}")
-                    DetailRow("پسندیدہ شہر", p.preferredCity ?: "-")
-                    DetailRow("پسندیدہ قوم", p.preferredCaste ?: "-")
-                    DetailRow("پسندیدہ تعلیم", p.preferredEducation ?: "-")
-                    DetailRow("پسندیدہ حیثیت", p.preferredMaritalStatus ?: "-")
-                    DetailRow("مزید تفصیل", p.additionalRequirements ?: "-")
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -304,9 +329,8 @@ fun ProfileDetailsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
                 if (p.status == "pending") {
+                    Spacer(modifier = Modifier.height(16.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -332,7 +356,7 @@ fun ProfileDetailsScreen(
                     }
                 }
                 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }
@@ -343,10 +367,10 @@ fun DetailSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = GreenPrimary, fontSize = 16.sp)
+        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.End) {
+            Text(title, fontWeight = FontWeight.Bold, color = GreenPrimary, fontSize = 18.sp)
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             content()
         }
@@ -358,10 +382,24 @@ fun DetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(value, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Start)
-        Text(label, color = Color.Gray, modifier = Modifier.padding(start = 8.dp))
+        // معلومات بائیں طرف
+        Text(
+            text = value,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Left,
+            fontSize = 15.sp
+        )
+        // لیبل دائیں طرف
+        Text(
+            text = label,
+            color = Color.Gray,
+            modifier = Modifier.padding(start = 16.dp),
+            fontSize = 15.sp
+        )
     }
 }

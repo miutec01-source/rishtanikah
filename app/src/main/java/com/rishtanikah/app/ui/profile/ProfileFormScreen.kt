@@ -108,6 +108,7 @@ fun ProfileFormScreen(
     val existingProfile by viewModel.profile.collectAsState()
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+    var showSuccessDialog by remember { mutableStateOf(false) }
 
     var name by remember { mutableStateOf("") }
     var cnic by remember { mutableStateOf("") }
@@ -185,9 +186,28 @@ fun ProfileFormScreen(
 
     LaunchedEffect(saveStatus) {
         if (saveStatus is SaveStatus.Success) {
-            onSaveSuccess()
-            viewModel.resetStatus()
+            showSuccessDialog = true
         }
+    }
+
+    if (showSuccessDialog) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text("کامیابی", fontWeight = FontWeight.Bold) },
+            text = { Text("درخواست کامیابی کے ساتھ جمع کر دی گئی ہے۔") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showSuccessDialog = false
+                        viewModel.resetStatus()
+                        onSaveSuccess()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
+                ) {
+                    Text("ٹھیک ہے", color = Color.White)
+                }
+            }
+        )
     }
 
     Scaffold(

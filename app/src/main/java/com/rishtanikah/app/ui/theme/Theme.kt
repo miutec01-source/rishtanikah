@@ -29,6 +29,7 @@ fun RishtaNikahTheme(
 ) {
     MaterialTheme(
         colorScheme = LightColorScheme,
+        typography = Typography,
         content = {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 content()

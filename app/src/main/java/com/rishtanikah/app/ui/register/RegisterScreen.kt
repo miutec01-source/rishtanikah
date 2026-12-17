@@ -21,28 +21,25 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rishtanikah.app.data.models.Profile
 import com.rishtanikah.app.data.repository.RishtaRepository
 import com.rishtanikah.app.ui.theme.GreenPrimary
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class RegisterViewModel : ViewModel() {
     private val repository = RishtaRepository()
-    private val _profiles = MutableStateFlow<List<Profile>>(emptyList())
-    val profiles: StateFlow<List<Profile>> = _profiles
+    val profiles: StateFlow<List<Profile>> = RishtaRepository.profilesFlow
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
+    private val _isLoading = mutableStateOf(false)
+    val isLoading: State<Boolean> = _isLoading
 
-    fun loadProfiles() {
+    init {
+        refresh()
+    }
+
+    fun refresh() {
         viewModelScope.launch {
             _isLoading.value = true
-            try {
-                _profiles.value = repository.getProfiles()
-            } catch (e: Exception) {
-                // Error handling
-            } finally {
-                _isLoading.value = false
-            }
+            repository.refreshProfiles()
+            _isLoading.value = false
         }
     }
 }
@@ -56,12 +53,8 @@ fun RegisterScreen(
     viewModel: RegisterViewModel = viewModel()
 ) {
     val allProfiles by viewModel.profiles.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
+    val isLoading by viewModel.isLoading
     var searchQuery by remember { mutableStateOf("") }
-
-    LaunchedEffect(Unit) {
-        viewModel.loadProfiles()
-    }
 
     val filteredProfiles = allProfiles.filter { profile ->
         val matchesStatus = statusFilter == null || profile.status == statusFilter
@@ -87,23 +80,17 @@ fun RegisterScreen(
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
                 placeholder = { Text("نام یا رجسٹریشن نمبر سے تلاش کریں") },
                 trailingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true
             )
 
-            if (isLoading) {
+            if (isLoading && filteredProfiles.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = GreenPrimary)
                 }
@@ -117,7 +104,7 @@ fun RegisterScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(filteredProfiles) { profile ->
+                    items(filteredProfiles, key = { it.id ?: it.hashCode() }) { profile ->
                         ProfileListItem(profile, onClick = { profile.id?.let { onProfileClick(it) } })
                     }
                 }
@@ -129,38 +116,21 @@ fun RegisterScreen(
 @Composable
 fun ProfileListItem(profile: Profile, onClick: () -> Unit) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = profile.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = GreenPrimary
-                )
-                Text(
-                    text = "${profile.age} سال | ${profile.city}",
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = profile.name, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = GreenPrimary)
+                Text(text = "${profile.age} سال | ${profile.city}", fontSize = 14.sp, color = Color.Gray)
             }
-            Column(horizontalAlignment = Alignment.Start) {
-                Text(
-                    text = profile.registrationNo ?: "-",
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 14.sp
-                )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(text = profile.registrationNo ?: "-", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 StatusBadge(profile.status)
             }
         }
@@ -181,16 +151,7 @@ fun StatusBadge(status: String) {
         "rejected" -> "مسترد شدہ"
         else -> status
     }
-    Surface(
-        color = color.copy(alpha = 0.1f),
-        shape = MaterialTheme.shapes.small
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            color = color,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold
-        )
+    Surface(color = color.copy(alpha = 0.1f), shape = MaterialTheme.shapes.small) {
+        Text(text = text, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
